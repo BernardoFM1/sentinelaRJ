@@ -1,10 +1,12 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SentinelaRj.Application.WhatsApp.Ports;
 using SentinelaRj.Domain.Common;
 using SentinelaRj.Domain.RiskIntelligence.Repositories;
 using SentinelaRj.Infrastructure.Ingestion;
 using SentinelaRj.Infrastructure.Persistence;
 using SentinelaRj.Infrastructure.ReferenceData;
+using SentinelaRj.Infrastructure.WhatsApp;
 
 namespace SentinelaRj.Infrastructure;
 
@@ -35,6 +37,18 @@ public static class DependencyInjection
         services.AddSingleton<ICrimeDataIngestionRepository, SqliteCrimeDataIngestionRepository>();
         services.AddSingleton<IspRjCsvImporter>();
         services.AddSingleton<IOfficialChannelsProvider, OfficialChannelsCatalog>();
+
+        // WhatsApp / Evolution API v2 Integration
+        var evolutionOptions = EvolutionApiOptions.FromConfiguration(configuration);
+        services.AddSingleton(evolutionOptions);
+        services.AddSingleton(new WhatsAppBotSettings(
+            AllowGroups: evolutionOptions.AllowGroups,
+            DefaultInstance: evolutionOptions.Instance));
+        services.AddSingleton<IWhatsAppMessageDeduplicator, InMemoryWhatsAppMessageDeduplicator>();
+        services.AddHttpClient<IWhatsAppGateway, EvolutionApiWhatsAppGateway>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
 
         return services;
     }

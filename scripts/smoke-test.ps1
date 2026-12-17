@@ -75,4 +75,24 @@ try {
 }
 Assert-Condition ($status400 -eq 400) "GET perfil inválido retornou HTTP 400 explícito"
 
+# 9. GET /api/v1/whatsapp/status
+$waStatus = Invoke-RestMethod -Uri "$BaseUrl/api/v1/whatsapp/status" -Method Get
+Assert-Condition ($waStatus.endpointWebhook -eq "/api/v1/whatsapp/webhook" -and $waStatus.comandosSuportados.Count -ge 4) "GET /api/v1/whatsapp/status retornou status seguro (modo: $($waStatus.modoAtual), instância: $($waStatus.instanciaConfigurada))"
+
+# 10a. POST /api/v1/whatsapp/webhook?dryRun=true (comando risco)
+$runId = [Guid]::NewGuid().ToString("N").Substring(0, 8)
+$waRiskBody = "{`"event`":`"messages.upsert`",`"instance`":`"sentinela`",`"data`":{`"key`":{`"remoteJid`":`"5521999990000@s.whatsapp.net`",`"fromMe`":false,`"id`":`"SMOKE-RISCO-$runId`"},`"pushName`":`"UsuarioFicticio`",`"message`":{`"conversation`":`"risco Duque de Caxias moto`"}}}"
+$waRiskResp = Invoke-WebRequest -Uri "$BaseUrl/api/v1/whatsapp/webhook?dryRun=true" -Method Post -ContentType "application/json; charset=utf-8" -Body ([System.Text.Encoding]::UTF8.GetBytes($waRiskBody)) -UseBasicParsing
+$waRiskJson = $waRiskResp.Content
+$waRisk = $waRiskJson | ConvertFrom-Json
+Assert-Condition ($waRisk.processado -eq $true -and $waRisk.modoEntrega -eq "simulated" -and $waRisk.comando -eq "risco" -and $waRisk.respostaFormatada -match "Duque de Caxias") "POST /api/v1/whatsapp/webhook?dryRun=true processou comando risco Duque de Caxias moto"
+Assert-Condition ($waRiskJson -notmatch "5521999990000|remoteJid|pushName|UsuarioFicticio") "Resposta do webhook WhatsApp não vazou remoteJid, telefone nem pushName (LGPD)"
+
+# 10b. POST /api/v1/whatsapp/webhook?dryRun=true (boato/golpe com CPF fictício)
+$waScamBody = "{`"event`":`"messages.upsert`",`"instance`":`"sentinela`",`"data`":{`"key`":{`"remoteJid`":`"5521999990000@s.whatsapp.net`",`"fromMe`":false,`"id`":`"SMOKE-GOLPE-$runId`"},`"pushName`":`"UsuarioFicticio`",`"message`":{`"conversation`":`"URGENTE REPASSEM!! Arrastão em Duque de Caxias, veja http://bit.ly/alerta-rj e confirme CPF 123.456.789-01 via Pix`"}}}"
+$waScamResp = Invoke-WebRequest -Uri "$BaseUrl/api/v1/whatsapp/webhook?dryRun=true" -Method Post -ContentType "application/json; charset=utf-8" -Body ([System.Text.Encoding]::UTF8.GetBytes($waScamBody)) -UseBasicParsing
+$waScamJson = $waScamResp.Content
+$waScam = $waScamJson | ConvertFrom-Json
+Assert-Condition ($waScam.processado -eq $true -and $waScam.piiRemovido -eq $true -and $waScam.textoHigienizado -match "\[CPF_REMOVIDO\]" -and $waScamJson -notmatch "123\.456\.789-01|5521999990000|remoteJid|pushName") "POST /api/v1/whatsapp/webhook?dryRun=true removeu CPF fictício e manteve zero PII na resposta"
+
 Write-Host "=== SUCESSO: $passed/$passed validações E2E aprovadas ===" -ForegroundColor Cyan

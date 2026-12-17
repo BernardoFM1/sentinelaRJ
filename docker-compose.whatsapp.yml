@@ -1,0 +1,64 @@
+services:
+  sentinela-api:
+    depends_on:
+      evolution-api:
+        condition: service_started
+    environment:
+      EVOLUTION_ENABLED: "true"
+      EVOLUTION_BASE_URL: "http://evolution-api:8080"
+      EVOLUTION_API_KEY: "${EVOLUTION_API_KEY:-sentinela-dev-key-local}"
+      EVOLUTION_INSTANCE: "${EVOLUTION_INSTANCE:-sentinela}"
+      EVOLUTION_WEBHOOK_SECRET: "${EVOLUTION_WEBHOOK_SECRET:-}"
+      EVOLUTION_ALLOW_GROUPS: "${EVOLUTION_ALLOW_GROUPS:-false}"
+
+  evolution-postgres:
+    image: postgres:15-alpine
+    container_name: sentinela-evolution-postgres
+    environment:
+      POSTGRES_USER: "evolution"
+      POSTGRES_PASSWORD: "${EVOLUTION_DB_PASSWORD:-evolution_local_dev}"
+      POSTGRES_DB: "evolution"
+    volumes:
+      - evolution_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evolution -d evolution"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  evolution-api:
+    image: evoapicloud/evolution-api:v2.2.3
+    container_name: sentinela-evolution-api
+    ports:
+      - "8081:8080"
+    depends_on:
+      evolution-postgres:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: "8080"
+      SERVER_URL: "http://localhost:8081"
+      AUTHENTICATION_API_KEY: "${EVOLUTION_API_KEY:-sentinela-dev-key-local}"
+      CACHE_LOCAL_ENABLED: "true"
+      CACHE_REDIS_ENABLED: "false"
+      DATABASE_PROVIDER: "postgresql"
+      DATABASE_CONNECTION_URI: "postgresql://evolution:${EVOLUTION_DB_PASSWORD:-evolution_local_dev}@evolution-postgres:5432/evolution?schema=public"
+      DATABASE_CONNECTION_CLIENT_NAME: "sentinela_evolution"
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "false"
+      DATABASE_SAVE_MESSAGE_UPDATE: "false"
+      DATABASE_SAVE_DATA_CONTACTS: "false"
+      DATABASE_SAVE_DATA_CHATS: "false"
+      DATABASE_SAVE_DATA_HISTORIC: "false"
+      WEBHOOK_GLOBAL_ENABLED: "true"
+      WEBHOOK_GLOBAL_URL: "http://sentinela-api:8080/api/v1/whatsapp/webhook"
+      WEBHOOK_GLOBAL_WEBHOOK_BY_EVENTS: "false"
+      WEBHOOK_EVENTS_MESSAGES_UPSERT: "true"
+      DEL_INSTANCE: "false"
+    volumes:
+      - evolution_instances:/evolution/instances
+    restart: unless-stopped
+
+volumes:
+  evolution_postgres_data:
+  evolution_instances:

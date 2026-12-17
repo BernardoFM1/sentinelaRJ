@@ -93,6 +93,8 @@ Acesse `http://localhost:5500` (o painel aponta por padrão para `http://localho
 | `POST` | `/api/v1/risco/corredor` | Avalia corredor de 1 a 8 municípios, destacando `trechoMaisCritico` e `scoreCorredor`. |
 | `GET` | `/api/v1/indicadores/tendencia?municipio=Nova+Iguaçu&indicador=estelionato&meses=12` | Série mensal com cálculo de `zScore` e flag `anomalia` (`Z-score >= 1.5`). |
 | `POST` | `/api/v1/comunicados/verificar` | Higieniza PII (LGPD), classifica comunicado e cruza com dados oficiais do ISP-RJ. |
+| `GET` | `/api/v1/whatsapp/status` | Retorna o status seguro da integração WhatsApp / Evolution API v2 (sem segredos). |
+| `POST` | `/api/v1/whatsapp/webhook` | Webhook Evolution API v2 (`messages.upsert`), com suporte a `?dryRun=true` e zero persistência de PII. |
 
 ### Exemplos rápidos (`curl`)
 
@@ -107,6 +109,36 @@ curl -X POST http://localhost:5080/api/v1/comunicados/verificar \
   -H "Content-Type: application/json" \
   -d '{"texto":"URGENTE REPASSEM!! Arrastão agora em Duque de Caxias, veja em http://bit.ly/alerta-rj e confirme seu CPF 123.456.789-01 via Pix"}'
 ```
+
+---
+
+## Bot de WhatsApp (Evolution API v2)
+
+O Sentinela RJ expõe um webhook stateless compatível com o contrato oficial `messages.upsert` da **Evolution API v2**, reutilizando diretamente o motor de risco do ISP-RJ e o verificador anti-boato com `PiiScrubber` (**zero PII em logs, banco ou resposta JSON**).
+
+### Comandos suportados no WhatsApp
+- `ajuda` / `menu` / `oi` — lista os comandos disponíveis.
+- `risco <município> [perfil]` — avalia o risco ISP-RJ (perfis: `moto`, `app`, `carga`, `pedestre`; padrão `moto`). Ex.: `risco Duque de Caxias moto`.
+- `corredor <c1>, <c2>... [| perfil]` — avalia um corredor (aceita `,`, `;` ou `->`). Ex.: `corredor Nova Iguaçu, Duque de Caxias, Rio de Janeiro | moto`.
+- `verificar <texto>` ou **qualquer mensagem encaminhada** — executa o verificador anti-boato/anti-golpe com remoção automática de PII.
+
+### Opção A — Testar em 5 segundos (sem celular e sem Docker)
+Com a API rodando localmente (`dotnet run --project src/SentinelaRj.Api --urls http://localhost:5080`):
+1. **Painel Web (`web/index.html`):** abra a aba **Bot WhatsApp** (modo simulação explícito) e clique em um dos 3 atalhos rápidos (`ajuda`, `risco Duque de Caxias moto` ou `[Exemplo fictício] Golpe com CPF fictício`).
+2. **Swagger / `.http`:** teste `GET /api/v1/whatsapp/status` e `POST /api/v1/whatsapp/webhook?dryRun=true` (exemplos prontos em `src/SentinelaRj.Api/SentinelaRj.Api.http`).
+3. **Smoke-test automatizado:** execute `.\scripts\smoke-test.ps1` para validar todos os endpoints da API, incluindo o webhook WhatsApp e a remoção de PII.
+
+### Opção B — WhatsApp real local (Docker Compose + QR Code)
+1. Suba a API + Postgres + Evolution API v2 (sem Redis, sem salvar histórico de mensagens ou contatos):
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.whatsapp.yml up -d
+   ```
+2. Crie a instância `sentinela` na Evolution API:
+   ```powershell
+   .\scripts\setup-evolution.ps1
+   ```
+3. Abra `http://localhost:8081/manager` (API Key padrão local: `sentinela-dev-key-local`), escaneie o QR Code no WhatsApp e envie `ajuda` ou `risco Duque de Caxias moto`.
+   - *Proteção ativa por padrão:* mensagens próprias (`fromMe`), `status@broadcast` e grupos (`@g.us`) são ignorados para não interferir no celular de quem testa.
 
 ---
 

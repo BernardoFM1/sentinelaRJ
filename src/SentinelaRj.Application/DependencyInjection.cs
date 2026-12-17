@@ -1,10 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using SentinelaRj.Application.AlertSentinel.Commands;
 using SentinelaRj.Application.RiskIntelligence.Queries;
+using SentinelaRj.Application.WhatsApp.Commands;
+using SentinelaRj.Application.WhatsApp.Services;
 using SentinelaRj.Domain.AlertSentinel.Rules;
 using SentinelaRj.Domain.AlertSentinel.Services;
 using SentinelaRj.Domain.RiskIntelligence.Services;
 using SentinelaRj.Domain.RiskIntelligence.Strategies;
+using SentinelaRj.Domain.WhatsApp.Services;
 
 namespace SentinelaRj.Application;
 
@@ -29,6 +32,10 @@ public static class DependencyInjection
         services.AddSingleton<IAlertRule, MissingMetadataRule>();
         services.AddSingleton<IAlertVerificationService, AlertVerificationService>();
 
+        // WhatsApp Bot Services
+        services.AddSingleton<IWhatsAppCommandParser, WhatsAppCommandParser>();
+        services.AddSingleton<WhatsAppReplyFormatter>();
+
         // Application Use Case Handlers
         services.AddScoped<GetHealthStatusHandler>();
         services.AddScoped<ListMunicipalitiesHandler>();
@@ -36,6 +43,7 @@ public static class DependencyInjection
         services.AddScoped<EvaluateCorridorRiskHandler>();
         services.AddScoped<GetIndicatorTrendHandler>();
         services.AddScoped<VerifyAlertHandler>();
+        services.AddScoped<ProcessEvolutionWebhookHandler>();
 
         return services;
     }

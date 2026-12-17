@@ -89,6 +89,15 @@
         aria-controls="panel-comunicados">
         Sentinela de Comunicados
       </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-whatsapp"
+        class="tab-btn"
+        aria-selected="false"
+        aria-controls="panel-whatsapp">
+        Bot WhatsApp
+      </button>
     </nav>
 
     <!-- ABA 1: RISCO DE CIDADE E CORREDOR -->
@@ -263,6 +272,85 @@
           </div>
 
           <div id="alert-output" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: BOT WHATSAPP (EVOLUTION API V2) -->
+    <section id="panel-whatsapp" class="tab-panel" role="tabpanel" aria-labelledby="tab-whatsapp" hidden>
+      <div class="wa-mode-banner" role="note">
+        <strong>Modo simulação do webhook Evolution API (sem pareamento):</strong>
+        esta aba envia o payload oficial <code>messages.upsert</code> diretamente para a API real (<code>POST /api/v1/whatsapp/webhook?dryRun=true</code>),
+        executando todo o motor ISP-RJ e <code>PiiScrubber</code> no backend sem precisar conectar um celular.
+        Para usar com <strong>WhatsApp real</strong>, suba o Docker Compose local (<code>docker-compose.whatsapp.yml</code>) e leia o QR Code na Evolution API.
+      </div>
+
+      <div class="workspace-grid">
+        <aside class="control-pane">
+          <h2>Testar comandos do Bot</h2>
+          <p class="muted-text">
+            Envie comandos de risco por cidade/corredor ou encaminhe um texto suspeito. Nenhum telefone ou dado pessoal é gravado (LGPD).
+          </p>
+
+          <div class="preset-block">
+            <h3>Atalhos rápidos</h3>
+            <p class="field-hint synthetic-hint">
+              Clique em um botão para disparar um evento <code>messages.upsert</code> de teste contra a API.
+            </p>
+            <div class="preset-list">
+              <button type="button" class="preset-btn" data-wa-example="ajuda">
+                ajuda
+              </button>
+              <button type="button" class="preset-btn" data-wa-example="risco">
+                risco Duque de Caxias moto
+              </button>
+              <button type="button" class="preset-btn" data-wa-example="golpe">
+                [Exemplo fictício] Golpe com CPF fictício
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="wa-message-input">Mensagem simulada para o bot</label>
+            <textarea
+              id="wa-message-input"
+              rows="4"
+              maxlength="2000"
+              placeholder="Ex.: risco Niterói app, corredor Nova Iguaçu, Duque de Caxias | moto, ou cole um boato..."></textarea>
+            <div class="textarea-footer">
+              <span class="field-hint">Enter envia · Shift+Enter quebra linha</span>
+              <button type="button" id="wa-clear-btn" class="btn-ghost-sm">Limpar chat</button>
+            </div>
+          </div>
+
+          <button type="button" id="wa-send-btn" class="btn-primary">
+            Enviar ao webhook (dryRun)
+          </button>
+        </aside>
+
+        <div class="result-pane">
+          <div id="wa-error" class="alert-box alert-error" role="alert" hidden></div>
+
+          <section class="wa-chat-card" aria-label="Simulador de conversa do Bot WhatsApp">
+            <header class="wa-chat-header">
+              <div>
+                <strong>Sentinela RJ · WhatsApp Bot</strong>
+                <span class="wa-chat-subtitle">Contrato Evolution API v2 · <code>dryRun=true</code></span>
+              </div>
+              <span id="wa-delivery-pill" class="badge level-BAIXO">Simulado (API real)</span>
+            </header>
+
+            <div id="wa-chat-messages" class="wa-chat-messages" aria-live="polite">
+              <div class="wa-chat-empty" id="wa-chat-empty">
+                <p>Use um dos 3 atalhos ao lado ou digite uma mensagem para testar o bot de WhatsApp agora.</p>
+              </div>
+            </div>
+
+            <div id="wa-loading" class="wa-typing" hidden>
+              <div class="spinner" aria-hidden="true"></div>
+              <span>Processando webhook Evolution API v2...</span>
+            </div>
+          </section>
         </div>
       </div>
     </section>

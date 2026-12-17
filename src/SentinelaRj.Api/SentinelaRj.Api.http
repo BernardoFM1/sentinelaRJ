@@ -1,6 +1,87 @@
-@SentinelaRj.Api_HostAddress = http://localhost:5230
+@SentinelaRj.Api_HostAddress = http://localhost:5080
 
-GET {{SentinelaRj.Api_HostAddress}}/weatherforecast/
+### 1. Health check (base ISP-RJ)
+GET {{SentinelaRj.Api_HostAddress}}/api/v1/health
 Accept: application/json
 
-###
+### 2. Status da integração WhatsApp (Evolution API v2)
+GET {{SentinelaRj.Api_HostAddress}}/api/v1/whatsapp/status
+Accept: application/json
+
+### 3. Webhook Evolution v2 (dryRun) — comando ajuda
+POST {{SentinelaRj.Api_HostAddress}}/api/v1/whatsapp/webhook?dryRun=true
+Content-Type: application/json
+
+{
+  "event": "messages.upsert",
+  "instance": "sentinela",
+  "data": {
+    "key": {
+      "remoteJid": "5521999990000@s.whatsapp.net",
+      "fromMe": false,
+      "id": "HTTP-HELP-001"
+    },
+    "message": {
+      "conversation": "ajuda"
+    }
+  }
+}
+
+### 4. Webhook Evolution v2 (dryRun) — risco por município e perfil
+POST {{SentinelaRj.Api_HostAddress}}/api/v1/whatsapp/webhook?dryRun=true
+Content-Type: application/json
+
+{
+  "event": "messages.upsert",
+  "instance": "sentinela",
+  "data": {
+    "key": {
+      "remoteJid": "5521999990000@s.whatsapp.net",
+      "fromMe": false,
+      "id": "HTTP-RISCO-001"
+    },
+    "message": {
+      "conversation": "risco Duque de Caxias moto"
+    }
+  }
+}
+
+### 5. Webhook Evolution v2 (dryRun) — risco de corredor
+POST {{SentinelaRj.Api_HostAddress}}/api/v1/whatsapp/webhook?dryRun=true
+Content-Type: application/json
+
+{
+  "event": "messages.upsert",
+  "instance": "sentinela",
+  "data": {
+    "key": {
+      "remoteJid": "5521999990000@s.whatsapp.net",
+      "fromMe": false,
+      "id": "HTTP-CORREDOR-001"
+    },
+    "message": {
+      "extendedTextMessage": {
+        "text": "corredor Nova Iguaçu, Duque de Caxias, Rio de Janeiro | moto"
+      }
+    }
+  }
+}
+
+### 6. Webhook Evolution v2 (dryRun) — boato/golpe com CPF fictício (LGPD)
+POST {{SentinelaRj.Api_HostAddress}}/api/v1/whatsapp/webhook?dryRun=true
+Content-Type: application/json
+
+{
+  "event": "messages.upsert",
+  "instance": "sentinela",
+  "data": {
+    "key": {
+      "remoteJid": "5521999990000@s.whatsapp.net",
+      "fromMe": false,
+      "id": "HTTP-GOLPE-001"
+    },
+    "message": {
+      "conversation": "URGENTE REPASSEM!! Arrastão em Duque de Caxias, acesse http://bit.ly/alerta-rj e confirme CPF 123.456.789-01 via Pix"
+    }
+  }
+}

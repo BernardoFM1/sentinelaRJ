@@ -46,6 +46,13 @@ const ALERT_EXAMPLES = {
     "ALERTA URGENTE!! Arrastão agora em Duque de Caxias! Veja os bloqueios ao vivo em http://bit.ly/alerta-rj e faça um Pix da taxa de cadastro informando seu CPF 123.456.789-01 ou telefone (21) 99876-5432."
 };
 
+const WA_EXAMPLES = {
+  ajuda: "ajuda",
+  risco: "risco Duque de Caxias moto",
+  golpe:
+    "URGENTE REPASSEM!! Arrastão agora em Duque de Caxias, veja em http://bit.ly/alerta-rj e informe seu CPF 123.456.789-01 via Pix para liberar o acesso."
+};
+
 // Elements
 const els = {
   statusPill: document.getElementById("api-status-pill"),
@@ -62,6 +69,7 @@ const els = {
   tabs: document.querySelectorAll(".tab-btn"),
   panelRisco: document.getElementById("panel-risco"),
   panelComunicados: document.getElementById("panel-comunicados"),
+  panelWhatsapp: document.getElementById("panel-whatsapp"),
 
   profileSelect: document.getElementById("profile-select"),
   windowSelect: document.getElementById("window-select"),
@@ -90,7 +98,15 @@ const els = {
   alertEmpty: document.getElementById("alert-empty"),
   alertLoading: document.getElementById("alert-loading"),
   alertLoadingText: document.getElementById("alert-loading-text"),
-  alertOutput: document.getElementById("alert-output")
+  alertOutput: document.getElementById("alert-output"),
+
+  waMessageInput: document.getElementById("wa-message-input"),
+  waSendBtn: document.getElementById("wa-send-btn"),
+  waClearBtn: document.getElementById("wa-clear-btn"),
+  waError: document.getElementById("wa-error"),
+  waChatMessages: document.getElementById("wa-chat-messages"),
+  waChatEmpty: document.getElementById("wa-chat-empty"),
+  waLoading: document.getElementById("wa-loading")
 };
 
 function escapeHtml(value) {
@@ -685,17 +701,121 @@ async function verifyAlert() {
   }
 }
 
+// WhatsApp Evolution API v2 Simulator (dryRun=true)
+function formatWhatsAppText(raw) {
+  const safe = escapeHtml(raw ?? "");
+  return safe
+    .replace(/\*([^*\n]+)\*/g, "<strong>$1</strong>")
+    .replace(/_([^_\n]+)_/g, "<em>$1</em>")
+    .replace(/\n/g, "<br>");
+}
+
+function appendWaBubble({ sender, text, piiRemoved, piiTypes, command, mode }) {
+  if (els.waChatEmpty) {
+    els.waChatEmpty.hidden = true;
+  }
+
+  const wrapper = document.createElement("div");
+  wrapper.className = `wa-bubble wa-bubble-${sender}`;
+
+  const badges = [];
+  if (sender === "bot" && command) {
+    badges.push(`<span class="wa-meta-tag">comando: ${escapeHtml(command)}</span>`);
+  }
+  if (sender === "bot" && mode) {
+    badges.push(`<span class="wa-meta-tag">entrega: ${escapeHtml(mode)}</span>`);
+  }
+  if (piiRemoved) {
+    const typesText = (piiTypes || []).length > 0 ? piiTypes.join(", ") : "PII";
+    badges.push(`<span class="wa-pii-badge">LGPD: PII removido (${escapeHtml(typesText)})</span>`);
+  }
+
+  const badgesHtml = badges.length > 0 ? `<div class="wa-bubble-badges">${badges.join("")}</div>` : "";
+  const bodyHtml = sender === "bot" ? formatWhatsAppText(text) : escapeHtml(text).replace(/\n/g, "<br>");
+
+  wrapper.innerHTML = `
+    <div class="wa-bubble-body">${bodyHtml}</div>
+    ${badgesHtml}
+  `;
+
+  els.waChatMessages.appendChild(wrapper);
+  els.waChatMessages.scrollTop = els.waChatMessages.scrollHeight;
+}
+
+async function sendWhatsAppSimulated(overrideText = null) {
+  clearError(els.waError);
+  const messageText = (overrideText !== null ? overrideText : els.waMessageInput.value).trim();
+
+  if (!messageText) {
+    showError(els.waError, {
+      title: "Mensagem obrigatória",
+      detail: "Digite um comando (ex.: ajuda, risco Duque de Caxias moto) ou clique em um dos 3 atalhos rápidos."
+    });
+    return;
+  }
+
+  els.waMessageInput.value = "";
+  els.waSendBtn.disabled = true;
+  els.waLoading.hidden = false;
+
+  const payload = {
+    event: "messages.upsert",
+    instance: "sentinela",
+    data: {
+      key: {
+        remoteJid: "5521999990000@s.whatsapp.net",
+        fromMe: false,
+        id: `WEB-SIM-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+      },
+      message: {
+        conversation: messageText
+      }
+    }
+  };
+
+  try {
+    const data = await apiFetch("/api/v1/whatsapp/webhook?dryRun=true", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+
+    const displayedUserText = data.textoHigienizado || messageText;
+    appendWaBubble({
+      sender: "user",
+      text: displayedUserText,
+      piiRemoved: data.piiRemovido,
+      piiTypes: data.tiposPiiRemovidos
+    });
+
+    appendWaBubble({
+      sender: "bot",
+      text: data.respostaFormatada || data.motivo || "Mensagem processada.",
+      piiRemoved: data.piiRemovido,
+      piiTypes: data.tiposPiiRemovidos,
+      command: data.comando,
+      mode: data.modoEntrega
+    });
+  } catch (err) {
+    showError(els.waError, err);
+  } finally {
+    els.waLoading.hidden = true;
+    els.waSendBtn.disabled = false;
+  }
+}
+
 // Event bindings
 els.tabs.forEach((tab) => {
   tab.addEventListener("click", () => {
-    const isRisk = tab.id === "tab-risco";
     els.tabs.forEach((t) => {
       const active = t === tab;
       t.classList.toggle("is-active", active);
       t.setAttribute("aria-selected", String(active));
     });
-    els.panelRisco.hidden = !isRisk;
-    els.panelComunicados.hidden = isRisk;
+    els.panelRisco.hidden = tab.id !== "tab-risco";
+    els.panelComunicados.hidden = tab.id !== "tab-comunicados";
+    if (els.panelWhatsapp) {
+      els.panelWhatsapp.hidden = tab.id !== "tab-whatsapp";
+    }
   });
 });
 
@@ -713,6 +833,7 @@ els.saveApiUrl.addEventListener("click", () => {
   updateApiLinks();
   clearError(els.riskError);
   clearError(els.alertError);
+  if (els.waError) clearError(els.waError);
   checkHealthAndLoadMunicipalities();
 });
 
@@ -722,6 +843,7 @@ els.resetApiUrl.addEventListener("click", () => {
   updateApiLinks();
   clearError(els.riskError);
   clearError(els.alertError);
+  if (els.waError) clearError(els.waError);
   checkHealthAndLoadMunicipalities();
 });
 
@@ -781,6 +903,33 @@ els.clearAlertBtn.addEventListener("click", () => {
 });
 
 els.verifyAlertBtn.addEventListener("click", verifyAlert);
+
+document.querySelectorAll("[data-wa-example]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const key = btn.getAttribute("data-wa-example");
+    const text = WA_EXAMPLES[key];
+    if (text) {
+      sendWhatsAppSimulated(text);
+    }
+  });
+});
+
+els.waSendBtn?.addEventListener("click", () => sendWhatsAppSimulated());
+els.waMessageInput?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendWhatsAppSimulated();
+  }
+});
+
+els.waClearBtn?.addEventListener("click", () => {
+  clearError(els.waError);
+  els.waChatMessages.innerHTML = "";
+  if (els.waChatEmpty) {
+    els.waChatEmpty.hidden = false;
+    els.waChatMessages.appendChild(els.waChatEmpty);
+  }
+});
 
 // Boot
 updateApiLinks();

@@ -125,6 +125,7 @@ app.MapHealthEndpoints();
 app.MapMunicipalityEndpoints();
 app.MapRiskEndpoints();
 app.MapAlertEndpoints();
+app.MapWhatsAppEndpoints();
 
 app.Run();
 

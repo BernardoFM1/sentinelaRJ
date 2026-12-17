@@ -1,0 +1,19 @@
+services:
+  sentinela-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sentinela-rj-api
+    ports:
+      - "5080:8080"
+    environment:
+      PORT: "8080"
+      ASPNETCORE_ENVIRONMENT: "Production"
+      SENTINELA_DB_PATH: "/tmp/sentinela.db"
+      SENTINELA_CSV_PATH: "/app/data/BaseMunicipioMensal.csv"
+      SENTINELA_ALLOWED_ORIGINS: "${SENTINELA_ALLOWED_ORIGINS:-*}"
+      EVOLUTION_ENABLED: "false"
+      EVOLUTION_BASE_URL: "http://localhost:8081"
+      EVOLUTION_INSTANCE: "${EVOLUTION_INSTANCE:-sentinela}"
+      EVOLUTION_ALLOW_GROUPS: "false"
+    restart: unless-stopped
