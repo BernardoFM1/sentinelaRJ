@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentinela RJ — Risco Urbano e Verificação de Comunicados</title>
+  <meta name="description" content="Plataforma aberta de segurança pública do Estado do Rio de Janeiro baseada em dados oficiais do ISP-RJ e verificador determinístico anti-boato e anti-golpe." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">SRJ</span>
+        <div>
+          <strong class="brand-title">Sentinela RJ</strong>
+          <span class="brand-subtitle">Inteligência ISP-RJ e Sentinela de Comunicados</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="api-status-pill" class="status-pill status-loading" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="api-status-text">Verificando API...</span>
+        </div>
+        <button type="button" id="toggle-api-config" class="btn-ghost" aria-expanded="false" aria-controls="api-config-bar">
+          Configurar API
+        </button>
+        <a id="swagger-link" class="btn-outline" href="http://localhost:5080/swagger" target="_blank" rel="noopener noreferrer">
+          OpenAPI / Swagger
+        </a>
+      </div>
+    </div>
+
+    <div id="api-config-bar" class="api-config-bar" hidden>
+      <div class="container api-config-inner">
+        <label for="api-url-input">URL base da API .NET</label>
+        <input id="api-url-input" type="url" placeholder="http://localhost:5080" autocomplete="off" />
+        <button type="button" id="save-api-url" class="btn-primary-sm">Aplicar e reconectar</button>
+        <button type="button" id="reset-api-url" class="btn-ghost">Restaurar padrão</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <section class="intro-band">
+      <div class="intro-copy">
+        <h1>Decisões de trajeto e checagem de alertas com dados oficiais do ISP-RJ</h1>
+        <p>
+          Consulte o risco operacional por cidade ou corredor no Estado do Rio de Janeiro (92 municípios, 2014–2026)
+          e verifique mensagens suspeitas de WhatsApp com remoção automática de dados pessoais (LGPD).
+        </p>
+      </div>
+      <dl class="dataset-summary" id="dataset-summary">
+        <div>
+          <dt>Base ISP-RJ</dt>
+          <dd id="meta-period">—</dd>
+        </div>
+        <div>
+          <dt>Registros oficiais</dt>
+          <dd id="meta-records">—</dd>
+        </div>
+        <div>
+          <dt>Privacidade</dt>
+          <dd>Zero dados pessoais</dd>
+        </div>
+      </dl>
+    </section>
+
+    <nav class="tab-bar" role="tablist" aria-label="Módulos do Sentinela RJ">
+      <button
+        type="button"
+        role="tab"
+        id="tab-risco"
+        class="tab-btn is-active"
+        aria-selected="true"
+        aria-controls="panel-risco">
+        Risco de Cidade e Corredor
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-comunicados"
+        class="tab-btn"
+        aria-selected="false"
+        aria-controls="panel-comunicados">
+        Sentinela de Comunicados
+      </button>
+    </nav>
+
+    <!-- ABA 1: RISCO DE CIDADE E CORREDOR -->
+    <section id="panel-risco" class="tab-panel" role="tabpanel" aria-labelledby="tab-risco">
+      <div class="workspace-grid">
+        <aside class="control-pane">
+          <h2>Configurar avaliação</h2>
+
+          <div class="field-group">
+            <label for="profile-select">Perfil operacional</label>
+            <select id="profile-select">
+              <option value="entregador_moto">Entregador / Motoboy</option>
+              <option value="motorista_app">Motorista de Aplicativo</option>
+              <option value="carga_comercio">Carga e Comércio Local</option>
+              <option value="cidadao_pedestre">Cidadão / Pedestre</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="window-select">Janela de análise</label>
+            <select id="window-select">
+              <option value="3">Últimos 3 meses</option>
+              <option value="6" selected>Últimos 6 meses (padrão)</option>
+              <option value="12">Últimos 12 meses</option>
+              <option value="24">Últimos 24 meses</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="corridor-input">Municípios do trajeto (1 para cidade única, até 8 para corredor)</label>
+            <div class="muni-adder">
+              <input
+                id="municipality-search"
+                type="text"
+                list="municipality-datalist"
+                placeholder="Digite um município (ex.: Duque de Caxias)"
+                autocomplete="off" />
+              <datalist id="municipality-datalist"></datalist>
+              <button type="button" id="add-municipality-btn" class="btn-outline">Adicionar</button>
+            </div>
+            <div id="selected-cities" class="city-chips" aria-label="Municípios selecionados"></div>
+            <p class="field-hint">
+              A ordem define o trajeto. Remova ou adicione cidades livremente.
+            </p>
+          </div>
+
+          <div class="preset-block">
+            <h3>Cenários prontos da Baixada e RJ</h3>
+            <div class="preset-list">
+              <button type="button" class="preset-btn" data-preset="entrega-baixada-capital">
+                Rota Entrega: Nova Iguaçu / Duque de Caxias / Rio de Janeiro
+              </button>
+              <button type="button" class="preset-btn" data-preset="corredor-baixada">
+                Corredor Baixada: Belford Roxo / São João de Meriti / Nilópolis
+              </button>
+              <button type="button" class="preset-btn" data-preset="comercio-caxias">
+                Carga e Comércio: Duque de Caxias (cidade única)
+              </button>
+              <button type="button" class="preset-btn" data-preset="metropolitano-niteroi">
+                Eixo Metropolitano: São Gonçalo / Niterói / Rio de Janeiro
+              </button>
+            </div>
+          </div>
+
+          <button type="button" id="evaluate-risk-btn" class="btn-primary">
+            Avaliar risco agora
+          </button>
+        </aside>
+
+        <div class="result-pane">
+          <div id="risk-error" class="alert-box alert-error" role="alert" hidden></div>
+
+          <div id="risk-empty" class="empty-state">
+            <h3>Selecione um cenário ou informe o trajeto</h3>
+            <p>
+              Escolha o perfil operacional e clique em <strong>Avaliar risco agora</strong> (ou use um dos cenários prontos da Baixada Fluminense)
+              para calcular o índice explicável com dados reais do ISP-RJ.
+            </p>
+          </div>
+
+          <div id="risk-loading" class="loading-state" hidden>
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Consultando estatísticas oficiais do ISP-RJ...</p>
+          </div>
+
+          <div id="risk-output" hidden></div>
+
+          <section id="trend-section" class="trend-card" hidden>
+            <div class="trend-header">
+              <div>
+                <h3>Série histórica e anomalias (Z-score)</h3>
+                <p id="trend-subtitle" class="muted-text"></p>
+              </div>
+              <div class="trend-controls">
+                <select id="trend-indicator-select" aria-label="Indicador para série histórica">
+                  <option value="estelionato">Estelionato</option>
+                  <option value="roubo_celular">Roubo de Celular</option>
+                  <option value="roubo_veiculo">Roubo de Veículo</option>
+                  <option value="roubo_transeunte">Roubo a Transeunte</option>
+                  <option value="roubo_carga">Roubo de Carga</option>
+                  <option value="roubo_comercio">Roubo a Comércio</option>
+                </select>
+              </div>
+            </div>
+            <div id="trend-chart" class="trend-chart"></div>
+            <p id="trend-footnote" class="field-hint"></p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: SENTINELA DE COMUNICADOS -->
+    <section id="panel-comunicados" class="tab-panel" role="tabpanel" aria-labelledby="tab-comunicados" hidden>
+      <div class="workspace-grid">
+        <aside class="control-pane">
+          <h2>Verificar comunicado ou link</h2>
+          <p class="muted-text">
+            Cole a mensagem recebida no WhatsApp, SMS ou redes sociais. CPFs, telefones, e-mails e placas veiculares
+            são mascarados automaticamente antes de qualquer análise e nunca são armazenados.
+          </p>
+
+          <div class="preset-block">
+            <h3>Exemplos prontos para teste</h3>
+            <div class="preset-list">
+              <button type="button" class="preset-btn" data-alert-example="oficial">
+                Comunicado oficial ISP-RJ (link .rj.gov.br)
+              </button>
+              <button type="button" class="preset-btn" data-alert-example="boato">
+                Boato de WhatsApp na Baixada Fluminense
+              </button>
+              <button type="button" class="preset-btn" data-alert-example="golpe">
+                Golpe / Phishing com link encurtado e CPF fictício
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="alert-textarea">Texto do comunicado</label>
+            <textarea
+              id="alert-textarea"
+              rows="7"
+              maxlength="4000"
+              placeholder="Cole aqui a mensagem ou alerta para verificar sinais de fonte oficial, boato ou golpe..."></textarea>
+            <div class="textarea-footer">
+              <span id="char-counter" class="field-hint">0 / 4000 caracteres</span>
+              <button type="button" id="clear-alert-btn" class="btn-ghost-sm">Limpar</button>
+            </div>
+          </div>
+
+          <button type="button" id="verify-alert-btn" class="btn-primary">
+            Verificar comunicado
+          </button>
+        </aside>
+
+        <div class="result-pane">
+          <div id="alert-error" class="alert-box alert-error" role="alert" hidden></div>
+
+          <div id="alert-empty" class="empty-state">
+            <h3>Pronto para auditar mensagens e links</h3>
+            <p>
+              Use um dos 3 exemplos prontos ao lado ou cole uma mensagem real (sem precisar apagar telefones ou CPFs —
+              o sistema remove automaticamente antes de analisar).
+            </p>
+          </div>
+
+          <div id="alert-loading" class="loading-state" hidden>
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Higienizando dados pessoais e avaliando sinais determinísticos...</p>
+          </div>
+
+          <div id="alert-output" hidden></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Sentinela RJ</strong> — Dados públicos agregados do Instituto de Segurança Pública do RJ (ISP-RJ, BaseMunicipioMensal.csv).
+        Sem coleta ou armazenamento de dados pessoais (LGPD).
+      </p>
+      <p>
+        Hackathon de Natal — Papo de Dev RJ 2026
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

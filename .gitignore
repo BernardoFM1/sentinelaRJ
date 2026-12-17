@@ -1,0 +1,39 @@
+# .NET build outputs
+bin/
+obj/
+out/
+publish/
+
+# IDE / Editors
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# SQLite runtime / local DB artifacts
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Environment / local secrets
+.env
+.env.local
+.env.*.local
+appsettings.Development.json
+appsettings.Production.json
+
+# Test results & coverage
+TestResults/
+coverage/
+*.trx
+*.coverage
+
+# OS
+.DS_Store
+Thumbs.db

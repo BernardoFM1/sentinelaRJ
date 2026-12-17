@@ -1,0 +1,6 @@
+@SentinelaRj.Api_HostAddress = http://localhost:5230
+
+GET {{SentinelaRj.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
