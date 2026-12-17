@@ -15,14 +15,17 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         var section = configuration.GetSection(SentinelaStorageOptions.SectionName);
+        var envDbPath = Environment.GetEnvironmentVariable("SENTINELA_DB_PATH");
+        var envCsvPath = Environment.GetEnvironmentVariable("SENTINELA_CSV_PATH");
+
         var options = new SentinelaStorageOptions
         {
-            DatabasePath = section["DatabasePath"]
-                ?? Environment.GetEnvironmentVariable("SENTINELA_DB_PATH")
-                ?? "data/sentinela.db",
-            CsvPath = section["CsvPath"]
-                ?? Environment.GetEnvironmentVariable("SENTINELA_CSV_PATH")
-                ?? "data/BaseMunicipioMensal.csv"
+            DatabasePath = !string.IsNullOrWhiteSpace(envDbPath)
+                ? envDbPath
+                : section["DatabasePath"] ?? "data/sentinela.db",
+            CsvPath = !string.IsNullOrWhiteSpace(envCsvPath)
+                ? envCsvPath
+                : section["CsvPath"] ?? "data/BaseMunicipioMensal.csv"
         };
 
         services.AddSingleton(options);

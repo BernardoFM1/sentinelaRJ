@@ -9,8 +9,8 @@ public sealed class OfficialChannelsCatalog : IOfficialChannelsProvider
         new(
             Name: "Delegacia Online PCERJ",
             Type: "Registro de Ocorrência",
-            Url: "https://dedic.pcivil.rj.gov.br/",
-            Description: "Registro eletrônico de boletins de ocorrência da Polícia Civil do Estado do RJ."),
+            Url: "https://delegaciaonline.pcivil.rj.gov.br/",
+            Description: "Registro eletrônico de boletins de ocorrência da Polícia Civil do RJ (roubo ou furto de veículos exige comparecimento a delegacia física)."),
         new(
             Name: "Disque Denúncia RJ",
             Type: "Denúncia Anônima",
@@ -20,7 +20,7 @@ public sealed class OfficialChannelsCatalog : IOfficialChannelsProvider
         new(
             Name: "Polícia Militar RJ (PMERJ)",
             Type: "Emergência",
-            Url: "https://sepm.rj.gov.br/",
+            Url: "https://portal.pmerj.rj.gov.br/",
             Contact: "190",
             Description: "Acionamento imediato de emergência policial."),
         new(
@@ -35,12 +35,12 @@ public sealed class OfficialChannelsCatalog : IOfficialChannelsProvider
         new(
             Name: "Polícia Civil RJ (PCERJ)",
             Type: "Canal Oficial",
-            Url: "https://www.pcivil.rj.gov.br/",
+            Url: "https://www.policiacivil.rj.gov.br/",
             Description: "Comunicados oficiais e serviços da Polícia Civil do RJ."),
         new(
             Name: "Polícia Militar RJ (PMERJ)",
             Type: "Canal Oficial / Emergência",
-            Url: "https://sepm.rj.gov.br/",
+            Url: "https://portal.pmerj.rj.gov.br/",
             Contact: "190",
             Description: "Portal institucional da Secretaria de Estado de Polícia Militar."),
         new(

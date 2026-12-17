@@ -4,7 +4,8 @@ public sealed record OfficialChannelDto(
     string Nome,
     string Tipo,
     string? Url,
-    string? Contato);
+    string? Contato,
+    string? Descricao = null);
 
 public sealed record MunicipalityDto(
     int Codigo,

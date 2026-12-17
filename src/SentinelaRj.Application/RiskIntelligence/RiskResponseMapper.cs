@@ -10,7 +10,7 @@ internal static class RiskResponseMapper
         "ISP-RJ — BaseMunicipioMensal.csv (dados públicos agregados sem dados pessoais)";
 
     public static OfficialChannelDto ToDto(OfficialChannel channel) =>
-        new(channel.Name, channel.Type, channel.Url, channel.Contact);
+        new(channel.Name, channel.Type, channel.Url, channel.Contact, channel.Description);
 
     public static MunicipalityRiskResponse ToDto(
         MunicipalityRiskAssessment assessment,

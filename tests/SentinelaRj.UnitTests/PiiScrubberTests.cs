@@ -66,4 +66,18 @@ public sealed class PiiScrubberTests
         Assert.Empty(result.RemovedPiiTypes);
         Assert.Equal(input, result.Text);
     }
+
+    [Theory]
+    [InlineData("Série histórica oficial ISP-RJ de 2014-2026 sem alteração.")]
+    [InlineData("Dados atualizados em nov 2026 e jan 2026 no portal oficial.")]
+    [InlineData("Balanço do ano 2026 em formato ISO-8859-1 seguindo RFC 7807.")]
+    [InlineData("Relatório consolidado de OUT 2026 a NOV 2026.")]
+    public void Scrub_NaoDeveGerarFalsoPositivoParaAnosMesesENormas(string input)
+    {
+        var result = _scrubber.Scrub(input);
+
+        Assert.False(result.PiiWasRemoved);
+        Assert.Empty(result.RemovedPiiTypes);
+        Assert.Equal(input, result.Text);
+    }
 }

@@ -784,6 +784,28 @@ a:focus-visible {
   margin-bottom: 4px;
 }
 
+.channel-desc {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  margin: 4px 0 6px;
+}
+
+.synthetic-hint {
+  margin: 0 0 10px;
+}
+
+.provisional-notice {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #FFF8EB;
+  border: 1px solid #F0D29C;
+  color: #6B4400;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
 /* Alert verifier specifics */
 .pii-notice {
   padding: 12px 14px;

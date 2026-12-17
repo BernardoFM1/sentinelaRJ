@@ -9,6 +9,14 @@ using SentinelaRj.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var dynamicPort = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(dynamicPort)
+    && int.TryParse(dynamicPort, out var parsedPort)
+    && parsedPort > 0)
+{
+    builder.WebHost.UseUrls($"http://+:{parsedPort}");
+}
+
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 

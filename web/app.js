@@ -73,6 +73,7 @@ const els = {
   riskError: document.getElementById("risk-error"),
   riskEmpty: document.getElementById("risk-empty"),
   riskLoading: document.getElementById("risk-loading"),
+  riskLoadingText: document.getElementById("risk-loading-text"),
   riskOutput: document.getElementById("risk-output"),
 
   trendSection: document.getElementById("trend-section"),
@@ -88,6 +89,7 @@ const els = {
   alertError: document.getElementById("alert-error"),
   alertEmpty: document.getElementById("alert-empty"),
   alertLoading: document.getElementById("alert-loading"),
+  alertLoadingText: document.getElementById("alert-loading-text"),
   alertOutput: document.getElementById("alert-output")
 };
 
@@ -109,45 +111,100 @@ function updateApiLinks() {
   els.apiUrlInput.value = apiBaseUrl;
 }
 
-async function apiFetch(path, options = {}) {
+const RETRY_DELAYS_MS = [2500, 4500, 7000];
+const REQUEST_TIMEOUT_MS = 18000;
+const PROVISIONAL_MONTHS = ["2026-10", "2026-11"];
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function includesProvisionalPeriod(periodText) {
+  if (!periodText) return false;
+  return PROVISIONAL_MONTHS.some((m) => String(periodText).includes(m));
+}
+
+function renderProvisionalNotice(periodText) {
+  if (!includesProvisionalPeriod(periodText)) return "";
+  return `
+    <div class="provisional-notice" role="note">
+      <strong>Nota de consolidação (ISP-RJ fase 2):</strong> os meses de <strong>out/2026</strong> e <strong>nov/2026</strong>
+      constam na base oficial como dados provisórios (consolidado sem errata) e ainda podem sofrer atualização pelo ISP-RJ.
+    </div>
+  `;
+}
+
+async function apiFetch(path, options = {}, { onRetry } = {}) {
   const url = `${apiBaseUrl}${path}`;
-  let response;
+  const maxAttempts = RETRY_DELAYS_MS.length + 1;
+  let lastError = null;
 
-  try {
-    response = await fetch(url, {
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...(options.headers || {})
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    let response;
+
+    try {
+      response = await fetch(url, {
+        ...options,
+        signal: controller.signal,
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+    } catch {
+      clearTimeout(timeoutId);
+      lastError = {
+        isNetworkError: true,
+        title: "API indisponível no momento",
+        detail:
+          `Não foi possível conectar a ${apiBaseUrl}. Verifique se a API .NET está em execução ou ajuste o endereço em "Configurar API". Esta indisponibilidade não indica ausência de ocorrências.`
+      };
+
+      if (attempt < maxAttempts) {
+        if (typeof onRetry === "function") {
+          onRetry(attempt + 1, maxAttempts);
+        }
+        await sleep(RETRY_DELAYS_MS[attempt - 1]);
+        continue;
       }
-    });
-  } catch {
-    throw {
-      isNetworkError: true,
-      title: "API indisponível no momento",
-      detail:
-        `Não foi possível conectar a ${apiBaseUrl}. Verifique se a API .NET está em execução ou ajuste o endereço em "Configurar API". Esta indisponibilidade não indica ausência de ocorrências.`
-    };
+
+      throw lastError;
+    }
+
+    clearTimeout(timeoutId);
+
+    const isTransientGateway = response.status === 502 || response.status === 503 || response.status === 504;
+    if (isTransientGateway && attempt < maxAttempts) {
+      if (typeof onRetry === "function") {
+        onRetry(attempt + 1, maxAttempts);
+      }
+      await sleep(RETRY_DELAYS_MS[attempt - 1]);
+      continue;
+    }
+
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+
+    if (!response.ok) {
+      throw {
+        status: response.status,
+        title: data?.title || `Erro HTTP ${response.status}`,
+        detail:
+          data?.detail ||
+          "A API retornou um erro ao processar a requisição. Este erro não significa ausência de ocorrências."
+      };
+    }
+
+    return data;
   }
 
-  let data = null;
-  try {
-    data = await response.json();
-  } catch {
-    data = null;
-  }
-
-  if (!response.ok) {
-    throw {
-      status: response.status,
-      title: data?.title || `Erro HTTP ${response.status}`,
-      detail:
-        data?.detail ||
-        "A API retornou um erro ao processar a requisição. Este erro não significa ausência de ocorrências."
-    };
-  }
-
-  return data;
+  throw lastError;
 }
 
 async function checkHealthAndLoadMunicipalities() {
@@ -155,12 +212,20 @@ async function checkHealthAndLoadMunicipalities() {
   els.statusText.textContent = "Verificando API...";
 
   try {
-    const health = await apiFetch("/api/v1/health", { method: "GET" });
+    const health = await apiFetch(
+      "/api/v1/health",
+      { method: "GET" },
+      {
+        onRetry: (nextAttempt, maxAttempts) => {
+          els.statusText.textContent = `Acordando servidor... (${nextAttempt}/${maxAttempts})`;
+        }
+      }
+    );
     els.statusPill.className = "status-pill status-ok";
     els.statusText.textContent = `API online (${health.totalMunicipios} municípios)`;
     els.metaPeriod.textContent =
       health.periodoInicial && health.periodoFinal
-        ? `${health.periodoInicial} a ${health.periodoFinal}`
+        ? `${health.periodoInicial} a ${health.periodoFinal}${includesProvisionalPeriod(health.periodoFinal) ? " (out-nov/26 fase 2)" : ""}`
         : "Base carregada";
     els.metaRecords.textContent = formatNumber(health.totalRegistrosIsp);
 
@@ -237,6 +302,7 @@ function renderChannels(channels) {
         <div class="channel-item">
           <strong>${escapeHtml(ch.nome)}</strong>
           <span class="channel-meta">${escapeHtml(ch.tipo)}${ch.contato ? ` — ${escapeHtml(ch.contato)}` : ""}</span>
+          ${ch.descricao ? `<span class="channel-desc">${escapeHtml(ch.descricao)}</span>` : ""}
           ${
             ch.url
               ? `<a href="${escapeHtml(ch.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ch.url)}</a>`
@@ -315,6 +381,7 @@ function renderSingleMunicipality(data) {
         ${renderChannels(data.canaisOficiais)}
       </div>
 
+      ${renderProvisionalNotice(data.periodoAnalisado)}
       <p class="field-hint">${escapeHtml(data.fonteDados)}</p>
     </article>
   `;
@@ -373,6 +440,7 @@ function renderCorridor(data) {
         ${renderChannels(data.canaisOficiais)}
       </div>
 
+      ${renderProvisionalNotice(data.trechos?.[0]?.periodoAnalisado)}
       <p class="field-hint">${escapeHtml(data.fonteDados)}</p>
     </article>
   `;
@@ -433,15 +501,24 @@ async function evaluateRisk() {
   els.riskEmpty.hidden = true;
   els.riskOutput.hidden = true;
   els.trendSection.hidden = true;
+  els.riskLoadingText.textContent = "Consultando estatísticas oficiais do ISP-RJ...";
   els.riskLoading.hidden = false;
   els.evaluateRiskBtn.disabled = true;
+
+  const retryNotice = {
+    onRetry: (nextAttempt, maxAttempts) => {
+      els.riskLoadingText.textContent =
+        `Acordando servidor na nuvem... tentativa ${nextAttempt}/${maxAttempts} (pode levar alguns segundos na primeira consulta).`;
+    }
+  };
 
   try {
     if (state.selectedCities.length === 1) {
       const city = state.selectedCities[0];
       const data = await apiFetch(
         `/api/v1/risco/municipio?municipio=${encodeURIComponent(city)}&perfil=${encodeURIComponent(perfil)}&meses=${meses}`,
-        { method: "GET" }
+        { method: "GET" },
+        retryNotice
       );
       renderSingleMunicipality(data);
     } else {
@@ -452,7 +529,7 @@ async function evaluateRisk() {
           perfil,
           meses
         })
-      });
+      }, retryNotice);
       renderCorridor(data);
     }
 
@@ -579,14 +656,24 @@ async function verifyAlert() {
 
   els.alertEmpty.hidden = true;
   els.alertOutput.hidden = true;
+  els.alertLoadingText.textContent = "Higienizando dados pessoais e avaliando sinais determinísticos...";
   els.alertLoading.hidden = false;
   els.verifyAlertBtn.disabled = true;
 
   try {
-    const data = await apiFetch("/api/v1/comunicados/verificar", {
-      method: "POST",
-      body: JSON.stringify({ texto })
-    });
+    const data = await apiFetch(
+      "/api/v1/comunicados/verificar",
+      {
+        method: "POST",
+        body: JSON.stringify({ texto })
+      },
+      {
+        onRetry: (nextAttempt, maxAttempts) => {
+          els.alertLoadingText.textContent =
+            `Acordando servidor na nuvem... tentativa ${nextAttempt}/${maxAttempts} (pode levar alguns segundos na primeira consulta).`;
+        }
+      }
+    );
     renderAlertResult(data);
     els.alertOutput.hidden = false;
   } catch (err) {
