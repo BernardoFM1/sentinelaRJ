@@ -225,7 +225,7 @@ Retorna lista de municípios disponíveis com `codigo`, `nome` e `regiao`.
     "Variação de +8,4% no índice ponderado em relação aos 6 meses anteriores."
   ],
   "canaisOficiais": [
-    { "nome": "Delegacia Online PCERJ", "url": "https://dedic.pcivil.rj.gov.br/", "tipo": "Registro de Ocorrência" },
+    { "nome": "Delegacia Online PCERJ", "url": "https://delegaciaonline.pcivil.rj.gov.br/", "tipo": "Registro de Ocorrência" },
     { "nome": "Disque Denúncia RJ", "contato": "(21) 2253-1177", "url": "https://www.disquedenuncia.org.br/", "tipo": "Denúncia Anônima" },
     { "nome": "Polícia Militar (Emergência)", "contato": "190", "tipo": "Emergência" }
   ],
@@ -273,8 +273,8 @@ Retorna série mensal com `ano`, `mes`, `valor`, `zScore` e `anomalia: true|fals
     "periodo": "2026-06 a 2026-11"
   },
   "canaisOficiaisConfirmacao": [
-    { "nome": "Polícia Civil RJ (PCERJ)", "url": "https://www.pcivil.rj.gov.br/" },
-    { "nome": "Polícia Militar RJ (PMERJ)", "url": "https://sepm.rj.gov.br/" },
+    { "nome": "Polícia Civil RJ (PCERJ)", "url": "https://www.policiacivil.rj.gov.br/" },
+    { "nome": "Polícia Militar RJ (PMERJ)", "url": "https://portal.pmerj.rj.gov.br/" },
     { "nome": "ISP Dados Abertos", "url": "https://www.ispdados.rj.gov.br/" }
   ]
 }
