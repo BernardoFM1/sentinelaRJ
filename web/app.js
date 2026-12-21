@@ -3,7 +3,7 @@
 // Para produção na HostGator, altere DEFAULT_API_BASE_URL para a URL HTTPS da API .NET
 // (ex.: "https://sentinela-rj-api.onrender.com" ou seu domínio MonsterASP.NET/Azure)
 // ============================================================================
-const DEFAULT_API_BASE_URL = "http://localhost:5080";
+const DEFAULT_API_BASE_URL = "https://sentinelarj.onrender.com";
 const STORAGE_KEY_API = "sentinela_rj_api_base_url";
 
 let apiBaseUrl = (localStorage.getItem(STORAGE_KEY_API) || DEFAULT_API_BASE_URL).replace(/\/+$/, "");
