@@ -1,91 +1,174 @@
-# Perguntas do Projeto — Sentinela RJ
+# Entendimento do projeto — Sentinela RJ
 
-> **Evento:** Hackathon de Natal — Papo de Dev RJ (2026)  
-> **Tema:** Segurança Pública  
-> **Projeto:** Sentinela RJ — Inteligência de Risco Urbano (ISP-RJ) e Sentinela de Comunicados  
-> **Repositório:** https://github.com/BernardoFM1/sentinelaRJ
+[← Apresentação do projeto](../README.md)
 
----
+## 1. O que motivou você a fazer esse projeto?
 
-## 1. Pitch / Resumo Executivo (sem jargão técnico)
+**Resposta:**
 
-Quem trabalha nas ruas do Rio de Janeiro e da Baixada Fluminense — entregadores, motoristas de aplicativo, comerciantes e moradores — enfrenta dois problemas todos os dias: primeiro, não sabe de forma clara qual trecho do seu trajeto exige mais atenção para o tipo de risco que realmente sofre; segundo, recebe o tempo todo mensagens alarmantes e links suspeitos no WhatsApp que espalham pânico ou aplicam golpes financeiros.
+Quem vive e trabalha nas ruas do Estado do Rio de Janeiro, especialmente entre a **Baixada Fluminense** e a **Capital**, convive diariamente com duas barreiras práticas de segurança pública que as ferramentas atuais não resolvem juntas:
 
-O **Sentinela RJ** resolve essas duas dores em uma plataforma aberta simples e explicável:
-1. **Risco de Cidade e Corredor:** antes de sair, a pessoa escolhe seu perfil (moto/entrega, motorista de app, carga/comércio ou pedestre) e as cidades do caminho. Usando dados oficiais do Instituto de Segurança Pública do RJ (`ISP-RJ`, 2014–2026) [B1], o sistema calcula uma nota de `0` a `100`, aponta o trecho mais crítico, explica quais crimes puxaram o risco e entrega os canais oficiais daquela área.
-2. **Sentinela de Comunicados:** ao receber um alerta duvidoso no WhatsApp, a pessoa cola o texto e descobre na hora se há link oficial, sinal de boato/pânico ou indício de golpe/phishing, já cruzado com a realidade oficial da cidade citada — removendo automaticamente qualquer CPF, telefone, e-mail ou placa antes de analisar, sem guardar nenhum dado pessoal [B3].
+1. **Dados oficiais existem, mas não servem à decisão de quem vai sair de casa:** o Instituto de Segurança Pública do Rio de Janeiro (ISP-RJ) publica mensalmente estatísticas confiáveis de todos os 92 municípios do estado [B1], mas em planilhas brutas (`BaseMunicipioMensal.csv`, 62 colunas em `ISO-8859-1`) pensadas para pesquisadores [B2]. Um entregador de moto, um motorista de aplicativo ou um comerciante que cruza Nova Iguaçu, Duque de Caxias e a Capital não consegue consultar rapidamente qual trecho do caminho tem maior risco para o seu tipo de exposição. Na própria base oficial do ISP-RJ (jan a nov/2026), apenas **14 dos 92 municípios** (Capital e Baixada Fluminense) concentraram **89,7% de todos os roubos (70.510)**, **93,8% dos roubos de celular (17.739)**, **87,8% dos roubos de carga (2.085)** e **87,5% dos roubos de veículo (18.090)** [B1]. Cruzando a base com a estimativa populacional do IBGE 2026 [B3], **6 das 7 maiores taxas de roubo por 100 mil habitantes do estado estão na Baixada Fluminense**, lideradas por São João de Meriti (**780,9/100 mil**), acima da própria Capital (**751,9/100 mil**) [B1][B3].
+2. **Explosão dos golpes (estelionato) somada a boatos de WhatsApp:** segundo os registros oficiais do ISP-RJ entre janeiro e novembro de 2026 (334 dias), o estado contabilizou **156.947 ocorrências de estelionato** (cerca de **470 golpes por dia**, ou **1 a cada 3 minutos**), superando pela primeira vez na série municipal `2014–2026` o **total de furtos (156.857)** e atingindo quase o dobro de todos os roubos somados (**78.621**) [B1]. Frente a jan a nov/2014 (32.131), os estelionatos cresceram **388% (quase 5 vezes)**, e **14,8%** frente a jan a nov/2025 (136.712) [B1]. Enquanto isso, correntes alarmistas com links encurtados e pedidos de Pix circulam diariamente em grupos de WhatsApp sem uma forma simples de checagem que respeite a privacidade do cidadão.
+
+A motivação do **Sentinela RJ** foi juntar prevenção territorial, triagem anti-golpe/anti-boato e acesso direto pelo canal que a população já usa (painel web leve sem cadastro + API pronta para WhatsApp) em uma única ferramenta gratuita, explicável e aberta, **sem coletar nenhum dado pessoal** [B8].
 
 ---
 
-## 2. Qual problema real o projeto resolve e por que ele é urgente?
+## 2. Qual o impacto social do seu projeto?
 
-1. **Dados públicos existem, mas não chegam traduzidos para a decisão cotidiana:** O ISP-RJ disponibiliza mensalmente dados confiáveis dos 92 municípios do estado (`BaseMunicipioMensal.csv`, 62 colunas em `ISO-8859-1`) [B1], mas esse formato é voltado a pesquisadores e gestores, não a um entregador que faz rota entre Nova Iguaçu, Duque de Caxias e a Capital.
-2. **Avanço histórico dos golpes digitais (estelionato) combinado à desinformação urbana:** Segundo balanços oficiais do ISP-RJ divulgados ao longo de 2026, o estelionato tornou-se um dos maiores vetores criminais do estado, superando os furtos no acumulado anual [B2]. Paralelamente, correntes falsas sobre "arrastões" e "toques de recolher" em grupos locais geram desinformação diária e levam cidadãos a clicar em links encurtados maliciosos ou realizar transferências Pix fraudulentas.
+**Resposta:**
 
----
+### Quem é afetado e quem usa a solução
 
-## 3. Quem é o público-alvo?
+- **Entregadores de moto e motoristas de aplicativo:** profissionais que circulam diariamente por corredores de alta exposição. Na base oficial de jan a nov/2026, só a **Baixada Fluminense** (13 municípios) reuniu **35,8% dos roubos de carga (851)** e **30,3% dos roubos de veículo (6.273)** do estado, com Duque de Caxias em 2º lugar estadual em ambos os indicadores [B1]. O corredor pronto **Nova Iguaçu, Duque de Caxias e Rio de Janeiro** (3 de 92 municípios) concentrou sozinho **78,3% de todos os roubos do RJ (61.535)** [B1].
+- **Comerciantes locais e moradores de todo o estado:** além do roubo físico na Região Metropolitana, o estelionato tem alcance estadual. Entre jan e nov/2026, o **Interior (75 municípios)** registrou **25,9% dos golpes (40.580)** e a **Grande Niterói** outros **9,5% (14.959)**, totalizando **35,4%** fora de Capital e Baixada [B1].
+- **Desenvolvedores, cooperativas e entidades cívicas:** podem consumir a API REST documentada sem precisar limpar arquivos CSV em `ISO-8859-1` nem manter infraestrutura própria de ingestão.
 
-- **Trabalhadores de rua e logística urbana:** entregadores/motoboys e motoristas de aplicativo que cruzam diariamente corredores da Baixada Fluminense (Nova Iguaçu, Duque de Caxias, Belford Roxo, São João de Meriti, Nilópolis) rumo à Capital e Grande Niterói.
-- **Comerciantes locais e moradores:** pessoas expostas a roubo a comércio, roubo de carga, estelionato e correntes de pânico em grupos de bairro.
-- **Desenvolvedores, cooperativas e organizações cívicas:** equipes que precisam integrar indicadores oficiais do ISP-RJ via API REST documentada (OpenAPI/Swagger) sem reimplementar pipelines de limpeza de CSV.
+### O que muda na prática para essas pessoas
 
----
+- **Antes de sair:** a pessoa escolhe seu perfil operacional (`entregador_moto`, `motorista_app`, `carga_comercio` ou `cidadao_pedestre`) e até 8 municípios do trajeto e recebe uma nota explicável (`0` a `100`), o trecho mais crítico, os indicadores que puxaram o risco e os canais oficiais da região.
+- **Ao receber uma mensagem suspeita:** cola o texto no **Sentinela de Comunicados** (ou encaminha para o **Bot WhatsApp** rodando sobre a mesma API), recebe triagem imediata de sinais de golpe/phishing ou boato já cruzada com os dados oficiais do município citado, tem qualquer CPF, telefone, e-mail ou placa mascarado automaticamente antes da análise [B8] e é direcionada para os canais oficiais verificados (Delegacia Online e portal da PCERJ [B4], PMERJ 190 e Defesa Civil RJ 199 [B5], Disque Denúncia [B6] e orientações do MED do Banco Central [B7]).
 
-## 4. Como funciona a solução técnica e qual é o diferencial competitivo?
+### Como o projeto pode crescer (escalabilidade)
 
-Diferente de ferramentas focadas exclusivamente em tiroteios em tempo real ou no bloqueio pós-roubo de celulares, o **Sentinela RJ** atua de forma **preventiva e explicável** sobre todo o espectro patrimonial e informacional, em dois contextos bem delimitados:
+- **Consumo por API aberta e múltiplos canais:** cooperativas de entregadores, aplicativos de rotas, comércios, portais municipais e bots de WhatsApp podem integrar diretamente os endpoints `/api/v1/risco/*`, `/api/v1/comunicados/verificar` e `/api/v1/whatsapp/webhook` sem refazer o motor.
+- **Arquitetura extensível (DDD + SOLID):** novos perfis operacionais (ex.: transporte escolar, turista) exigem apenas uma nova estratégia (`IRiskWeightStrategy`); novas heurísticas de golpes exigem apenas uma nova classe `IAlertRule`; o adaptador de WhatsApp (`IWhatsAppGateway`) permite migrar da Evolution API v2 (validação de MVP) para a API oficial da Meta sem tocar no domínio; e a camada de ingestão pode incorporar a base por delegacia/CISP do ISP-RJ (`BaseDPEvolucaoMensalCisp.csv`) [B2] ou dados abertos de outros estados via SINESP/MJSP.
 
-- **Backend ASP.NET Core (.NET 10 LTS) com DDD e SOLID:**
-  - `SentinelaRj.Domain`: núcleo puro sem dependências externas, implementando *Strategy Pattern* (`IRiskWeightStrategy` — princípio OCP) para os 4 perfis operacionais, `AnomalyDetector` (cálculo de Z-score), `RiskScoringService` (60% percentil estadual + 25% tendência recente + 15% anomalia Z-score), `PiiScrubber` (higienização LGPD) e motor de regras `IEnumerable<IAlertRule>` (OCP) no `AlertVerificationService`.
-  - `SentinelaRj.Application`: casos de uso com `Result<T>` tipado, cruzamento automático entre o verificador de comunicados e os indicadores do ISP-RJ para cidades mencionadas.
-  - `SentinelaRj.Infrastructure`: SQLite local com importação automática e idempotente dos 14.260 registros oficiais do ISP-RJ (`ISO-8859-1`, delimitador `;`) e catálogo de canais oficiais verificados (Delegacia Online PCERJ [B4], Disque Denúncia RJ [B5], PMERJ 190, ISP-RJ [B1], Defesa Civil RJ e Banco Central MED [B6]).
-  - `SentinelaRj.Api`: Minimal APIs, OpenAPI/Swagger em `/swagger`, CORS configurável e tratamento explícito de erros com RFC 7807 `ProblemDetails` [B7] (`400`, `404`, `503` nunca mascarados como "zero ocorrências").
-- **Frontend Estático Leve (`web/`):** HTML5 + CSS3 + JavaScript ES6 puro, pronto para upload direto na HostGator (Plano P), com cenários prontos da Baixada Fluminense e exemplos prontos no verificador de comunicados.
+### Como verificar se o impacto está acontecendo
 
----
+Propomos 3 indicadores objetivos e agregados (sem rastreamento individual, preservando a LGPD [B8]):
 
-## 5. Como o projeto protege a privacidade e atende à LGPD?
-
-- **Zero dados pessoais na base de dados:** o SQLite armazena exclusivamente estatísticas públicas agregadas por município e mês do ISP-RJ [B1].
-- **Higienização automática antes do processamento (`PiiScrubber`):** todo texto submetido a `POST /api/v1/comunicados/verificar` tem CPF, telefone brasileiro, e-mail e placa veicular (antiga e Mercosul) substituídos por marcadores (`[CPF_REMOVIDO]`, `[TELEFONE_REMOVIDO]`, `[EMAIL_REMOVIDO]`, `[PLACA_REMOVIDA]`) antes de qualquer regra ou retorno [B3].
-- **Stateless e sem logs de conteúdo pessoal:** mensagens enviadas para verificação nunca são gravadas em disco, banco de dados ou logs da aplicação.
+1. **Planejamento preventivo:** volume mensal de consultas de risco por município e corredor, com acompanhamento específico da Baixada Fluminense e Região Metropolitana.
+2. **Triagem antes do compartilhamento:** percentual de mensagens verificadas que recebem alerta de golpe/phishing (`ALTO_RISCO_GOLPE_PHISHING`) ou boato (`INDICIO_DE_BOATO_PANICO`) antes de serem repassadas em grupos.
+3. **Encaminhamento a fontes oficiais:** taxa de cliques nos canais oficiais verificados exibidos no resultado (Delegacia Online PCERJ [B4], Disque Denúncia [B6] e MED do Banco Central [B7]).
 
 ---
 
-## 6. Como o projeto escala para além do Hackathon?
+## 3. Como o seu projeto funciona?
 
-- **API-first:** cooperativas de entregadores, aplicativos de rotas, sistemas de despacho logístico e portais municipais podem consumir os endpoints `/api/v1/risco/*` e `/api/v1/comunicados/verificar` diretamente.
-- **Extensibilidade arquitetural (OCP/DIP):**
-  - Novos perfis operacionais (ex.: `transporte_escolar`, `turista`) exigem apenas uma nova classe `IRiskWeightStrategy`.
-  - Novas heurísticas de golpes (ex.: domínios falsos bancários ou novos padrões de engenharia social) exigem apenas uma nova classe `IAlertRule`.
-  - A troca do adaptador de ingestão permite expandir facilmente da base municipal para delegacias/CISPs (`BaseDPEvolucaoMensalCisp.csv` do ISP-RJ) e para outros estados brasileiros via dados abertos do SINESP/MJSP.
+**Resposta:**
+
+### Percurso principal (do início ao fim)
+
+1. **Ingestão automática (backend):** ao subir, a API em `.NET 10 LTS` (`https://sentinelarj.onrender.com`) lê o arquivo oficial `data/BaseMunicipioMensal.csv` do ISP-RJ (`ISO-8859-1`, delimitador `;`) [B1] e carrega os **14.260 registros agregados** (92 municípios, jan/2014 a nov/2026) em um banco SQLite local de forma idempotente.
+2. **Consulta de Risco de Cidade e Corredor (Aba 1):** no painel publicado na HostGator (`https://sentinela.bernardofm.dev/`), o usuário escolhe de 1 a 8 municípios, seu perfil operacional e a janela (3 a 24 meses). A API calcula o score (`0` a `100`) combinando **60%** percentil estadual na janela recente, **25%** tendência/momentum frente à janela anterior e **15%** anomalia histórica via Z-score (24 meses), além do `scoreCorredor = round(0.60 * max + 0.40 * avg)` e da série mensal de tendências (`Z-score >= 1,5`).
+3. **Verificação de Comunicados (Aba 2 — Anti-Boato e Anti-Golpe):** o usuário cola um texto (ou testa um dos 3 cenários fictícios prontos). O `PiiScrubber` substitui CPF, telefone, e-mail e placa veicular por marcadores (`[CPF_REMOVIDO]`, `[TELEFONE_REMOVIDO]`, `[EMAIL_REMOVIDO]`, `[PLACA_REMOVIDA]`) antes de qualquer regra ou retorno [B8]. O motor determinístico (`IEnumerable<IAlertRule>`) verifica domínios oficiais (`.rj.gov.br`, `.gov.br`, `disquedenuncia.org.br`), encurtadores (`bit.ly`, `tinyurl.com`), padrões de phishing/Pix, linguagem de pânico e ausência de órgão/data oficial, cruza com os indicadores reais do ISP-RJ para cidades mencionadas e devolve canais oficiais de confirmação [B4][B5][B6][B7]. Nenhum texto do usuário é salvo em banco ou log.
+4. **Bot de WhatsApp (Aba 3 — mesmo motor via webhook):** recebe eventos no contrato `messages.upsert` da Evolution API v2 (`POST /api/v1/whatsapp/webhook`), interpreta comandos (`ajuda`, `risco`, `corredor` ou mensagem encaminhada para triagem anti-golpe), aplica o mesmo `PiiScrubber` e nunca persiste número, `remoteJid`, `pushName` ou histórico de conversas. Na aba 3 do site, o avaliador testa o fluxo completo em tempo real via `?dryRun=true`, sem precisar parear celular.
+
+### Tecnologias e decisões técnicas
+
+- **Backend em ASP.NET Core (.NET 10 LTS)** com arquitetura DDD + SOLID em 4 camadas (`Domain`, `Application`, `Infrastructure` e `Api`), **8 endpoints `/api/v1`**, documentação interativa Swagger/OpenAPI (`https://sentinelarj.onrender.com/swagger`), **65 testes unitários em xUnit**, **19 validações E2E** (`scripts/smoke-test.ps1`) e erros explícitos seguindo **RFC 9457 / RFC 7807 `ProblemDetails`** [B9] (`400`, `404` e `503` nunca mascarados como "zero ocorrências").
+- **Frontend estático leve (`web/`)** em HTML5, CSS3 e JavaScript puro (3 arquivos, zero build), publicado na **HostGator** em `https://sentinela.bernardofm.dev/` e conectado por HTTPS com CORS restrito à API Docker publicada no **Render** (arranjo liberado pela organização do evento).
+
+### Origem dos dados (reais vs. fictícios)
+
+- **Dados públicos reais (sem dados pessoais):** toda a camada de risco, corredores e tendências usa exclusivamente a base municipal agregada oficial do ISP-RJ (`data/BaseMunicipioMensal.csv`, 14.260 registros, 92 municípios, jan/2014 a nov/2026) [B1].
+- **Dados fictícios claramente identificados:** os botões de demonstração das abas **Sentinela de Comunicados** e **Bot WhatsApp** contêm mensagens e identificadores 100% sintéticos (como CPF fictício `123.456.789-01`, telefone `(21) 99876-5432` e link ilustrativo `http://bit.ly/alerta-rj`) criados apenas para demonstrar as regras e o mascaramento LGPD, sem representar pessoas ou ocorrências reais.
+
+### O que já funciona e limitações atuais
+
+- **Já funcionando em produção:** aplicação web publicada em `https://sentinela.bernardofm.dev/`, API .NET 10 no ar em `https://sentinelarj.onrender.com` (Swagger ativo), 8 endpoints `/api/v1`, ingestão real dos 14.260 registros do ISP-RJ, 65 testes unitários + 19 testes E2E aprovados, mascaramento automático de PII e simulador real do Bot WhatsApp (`dryRun=true`) + suporte local Docker para Evolution API v2.
+- **Limitações declaradas (escopo honesto do MVP):**
+  - Granularidade municipal e mensal (não opera em tempo real nem por rua/bairro; evolução prevista para base CISP/delegacia `BaseDPEvolucaoMensalCisp.csv` [B2]).
+  - Meses mais recentes da base oficial (`out/2026` e `nov/2026`) constam no ISP-RJ como `fase 2` (consolidado sem errata), sujeitos a ajustes oficiais [B1][B2].
+  - O percentil estadual do MVP considera volume absoluto de ocorrências; a normalização por 100 mil habitantes com estimativas populacionais do IBGE 2026 [B3] está mapeada como evolução direta.
+  - O verificador de comunicados analisa apenas texto (áudios/imagens sem texto recebem aviso explícito) e não substitui checagem oficial para boatos bem redigidos sem links.
+  - A Delegacia Online da PCERJ não registra roubo/furto de veículos (exige comparecimento à delegacia física) [B4].
 
 ---
 
-## 7. Como verificar o impacto social gerado?
+## 4. Faça o pitch do seu projeto
 
-Propomos 3 indicadores objetivos de acompanhamento (todos agregados, sem rastreamento pessoal):
-1. **Consultas de planejamento preventivo:** volume mensal de avaliações de corredores realizadas nos municípios da Baixada Fluminense e Região Metropolitana.
-2. **Prevenção de golpes e boatos:** percentual de textos verificados classificados como `ALTO_RISCO_GOLPE_PHISHING` ou `INDICIO_DE_BOATO_PANICO` antes do compartilhamento em grupos.
-3. **Direcionamento a canais oficiais:** taxa de acesso aos links oficiais exibidos nos resultados (Delegacia Online PCERJ [B4], Disque Denúncia [B5] e orientações do MED do Banco Central [B6]).
+**Resposta:**
 
----
+- **Vídeo do pitch (até 1min30):** [PREENCHER: Link público/não listado do vídeo no YouTube, Google Drive ou Loom]
 
-## 8. Limitações declaradas e próximos passos
-
-- **Recorte municipal no MVP:** a versão 1 utiliza a série municipal oficial do ISP-RJ (`BaseMunicipioMensal.csv`); o próximo passo é incorporar a base por CISP/delegacia para granularidade por bairro.
-- **Sem mapa colaborativo anônimo em tempo real:** decisão deliberada para evitar exposição de dados sensíveis e necessidade de moderação humana no MVP.
-- **Análise determinística de comunicados:** o motor v1 prioriza transparência, explicabilidade e previsibilidade (regras auditáveis); versões futuras podem integrar listas dinâmicas oficiais de alertas da Defesa Civil e PCERJ.
+**Resumo executivo apresentado no pitch:**
+- No Estado do Rio de Janeiro, entre janeiro e novembro de 2026, o estelionato atingiu **156.947 registros** (~470 golpes por dia, **1 a cada 3 minutos**, +388% frente a 2014), superando todos os furtos (**156.857**) pela primeira vez na série oficial do ISP-RJ [B1]. Ao mesmo tempo, apenas **3 municípios** (Rio de Janeiro, Duque de Caxias e Nova Iguaçu) concentraram **78,3% de todos os roubos do estado (61.535)**, e **6 das 7 maiores taxas de roubo por 100 mil habitantes** estão na Baixada Fluminense [B1][B3].
+- O **Sentinela RJ** entrega em produção (`https://sentinela.bernardofm.dev/` + API aberta `https://sentinelarj.onrender.com/swagger`) uma resposta prática com **zero dados pessoais** [B8]: consulta explicável de risco por cidade e corredor usando **14.260 registros oficiais do ISP-RJ** [B1], verificador anti-golpe/anti-boato com higienização automática de CPF/telefone/e-mail/placa e o mesmo motor pronto para operar via **Bot de WhatsApp**.
 
 ---
 
-## 9. Bibliografia
+## Bibliografia
 
-- **[B1]** Instituto de Segurança Pública do Estado do Rio de Janeiro (ISP-RJ). *ISPDados — Base de Dados Estatísticos de Segurança Pública por Município (`BaseMunicipioMensal.csv`, 2014–2026)*. Disponível em: https://www.ispdados.rj.gov.br/
-- **[B2]** Instituto de Segurança Pública do Estado do Rio de Janeiro (ISP-RJ). *Séries Históricas e Balanços Mensais de Indicadores Criminais do Estado do Rio de Janeiro (Estelionato, Roubos e Furtos, 2026)*. Disponível em: https://www.ispdados.rj.gov.br/
-- **[B3]** Brasil. *Lei nº 13.709, de 14 de agosto de 2018 — Lei Geral de Proteção de Dados Pessoais (LGPD)*. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
-- **[B4]** Polícia Civil do Estado do Rio de Janeiro (PCERJ). *Delegacia Online — Registro Eletrônico de Ocorrências*. Disponível em: https://dedic.pcivil.rj.gov.br/
-- **[B5]** Disque Denúncia Rio de Janeiro. *Canal Oficial de Denúncia Anônima (21) 2253-1177*. Disponível em: https://www.disquedenuncia.org.br/
-- **[B6]** Banco Central do Brasil. *Mecanismo Especial de Devolução (MED) — Orientações em casos de fraude/golpe via Pix*. Disponível em: https://www.bcb.gov.br/meubc/faqs/p/o-que-e-e-como-funciona-o-mecanismo-especial-de-devolucao-med
-- **[B7]** IETF — Nottingham, M.; Wilde, E. *RFC 7807 / RFC 9457: Problem Details for HTTP APIs*. Disponível em: https://datatracker.ietf.org/doc/html/rfc7807
+### B1 — ISPDados: Base de Dados Estatísticos de Segurança Pública por Município (`BaseMunicipioMensal.csv`)
+
+- **Autor ou instituição:** Instituto de Segurança Pública do Estado do Rio de Janeiro (ISP-RJ)
+- **Publicação:** Série mensal jan/2014 a nov/2026 (atualização 2026; jan a set/2026 em `fase 3` e out a nov/2026 em `fase 2`)
+- **Link ou identificação da fonte:** https://www.ispdados.rj.gov.br/ (arquivo oficial `BaseMunicipioMensal.csv` embarcado em `data/BaseMunicipioMensal.csv`)
+- **Data de acesso:** 17/12/2026
+- **Informação utilizada:** Estatísticas criminais agregadas dos 92 municípios do RJ (14.260 registros, 62 colunas), fundamentando os números de estelionato (156.947), furtos (156.857), roubos totais (78.621), roubos de veículo (20.678), carga (2.376) e celular (18.909) em jan a nov/2026, a concentração territorial na Capital e Baixada Fluminense, a distribuição estadual do estelionato e o cálculo do score de risco da API.
+- **Onde foi utilizada:** Perguntas 1, 2, 3 e 4; `README.md`.
+
+### B2 — Catálogo Dados Abertos RJ (Organização ISP) e Notas Metodológicas / Dicionário de Variáveis
+
+- **Autor ou instituição:** Instituto de Segurança Pública do Estado do Rio de Janeiro (ISP-RJ) / Governo do Estado do RJ
+- **Publicação:** Atualização contínua (consulta em 2026)
+- **Link ou identificação da fonte:** https://www.dadosabertos.rj.gov.br/dataset/isp-estatisticas-de-seguranca-publica
+- **Data de acesso:** 17/12/2026
+- **Informação utilizada:** Definição das variáveis da série municipal, significado da coluna `fase` (`2` consolidado sem errata; `3` consolidado com errata) e existência da base complementar por delegacia/CISP (`BaseDPEvolucaoMensalCisp.csv`, em https://www.ispdados.rj.gov.br/Arquivos/BaseDPEvolucaoMensalCisp.csv) para escalabilidade futura.
+- **Onde foi utilizada:** Perguntas 1, 2 e 3; `README.md`.
+
+### B3 — Estimativas da População Residente por Município (Tabela SIDRA 6579, Variável 9324 — Ano 2026)
+
+- **Autor ou instituição:** Instituto Brasileiro de Geografia e Estatística (IBGE)
+- **Publicação:** 2026
+- **Link ou identificação da fonte:** https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/2026/variaveis/9324?localidades=N6[N3[33]]
+- **Data de acesso:** 17/12/2026
+- **Informação utilizada:** População residente estimada em 2026 dos 92 municípios do Estado do Rio de Janeiro, utilizada na auditoria metodológica de taxas por 100 mil habitantes (confirmando que 6 das 7 maiores taxas de roubo estão na Baixada Fluminense, lideradas por São João de Meriti com 780,9/100 mil acima da Capital com 751,9/100 mil).
+- **Onde foi utilizada:** Perguntas 1, 3 e 4; `README.md`.
+
+### B4 — Delegacia Online e Portal Institucional da Polícia Civil do Estado do Rio de Janeiro (PCERJ)
+
+- **Autor ou instituição:** Secretaria de Estado de Polícia Civil do Rio de Janeiro (SEPOL / PCERJ)
+- **Publicação:** Serviços oficiais vigentes em 2026
+- **Link ou identificação da fonte:** https://delegaciaonline.pcivil.rj.gov.br/ e https://www.policiacivil.rj.gov.br/
+- **Data de acesso:** 17/12/2026
+- **Informação utilizada:** Endereço oficial ativo para registro eletrônico de ocorrências (incluindo estelionato e furto, com ressalva de que roubo e furto de veículos exigem atendimento presencial em delegacia física) e portal institucional de verificação.
+- **Onde foi utilizada:** Perguntas 2 e 3; catálogo de canais oficiais da API (`OfficialChannelsCatalog.cs`).
+
+### B5 — Portal da Polícia Militar do Estado do Rio de Janeiro (SEPM / PMERJ) e Defesa Civil RJ
+
+- **Autor ou instituição:** Secretaria de Estado de Polícia Militar (SEPM) e Defesa Civil do Estado do Rio de Janeiro
+- **Publicação:** Serviços oficiais vigentes em 2026
+- **Link ou identificação da fonte:** https://portal.pmerj.rj.gov.br/ (emergência 190) e https://www.defesacivil.rj.gov.br/ (emergência 199)
+- **Data de acesso:** 17/12/2026
+- **Informação utilizada:** Canais oficiais de emergência e confirmação de alertas urbanos exibidos pelo Sentinela de Comunicados e pelo módulo de risco operacional.
+- **Onde foi utilizada:** Perguntas 2 e 3; catálogo de canais oficiais da API.
+
+### B6 — Disque Denúncia Rio de Janeiro
+
+- **Autor ou instituição:** Instituto MovRio / Disque Denúncia RJ
+- **Publicação:** Serviço oficial vigente em 2026
+- **Link ou identificação da fonte:** https://www.disquedenuncia.org.br/ (Telefone: (21) 2253-1177)
+- **Data de acesso:** 17/12/2026
+- **Informação utilizada:** Canal oficial de denúncia anônima no Estado do RJ e domínio confiável reconhecido pela regra `OfficialDomainRule`.
+- **Onde foi utilizada:** Perguntas 2 e 3; regras de verificação e catálogo de canais oficiais.
+
+### B7 — Mecanismo Especial de Devolução (MED) — Orientações sobre Golpes via Pix
+
+- **Autor ou instituição:** Banco Central do Brasil (BCB)
+- **Publicação:** Perguntas frequentes vigentes em 2026
+- **Link ou identificação da fonte:** https://www.bcb.gov.br/meubc/faqs/p/o-que-e-e-como-funciona-o-mecanismo-especial-de-devolucao-med
+- **Data de acesso:** 17/12/2026
+- **Informação utilizada:** Procedimento oficial de contestação em casos de fraude ou golpe financeiro envolvendo transferências Pix, exibido ao usuário quando o verificador detecta sinais de phishing/golpe.
+- **Onde foi utilizada:** Perguntas 2 e 3; catálogo de canais oficiais da API.
+
+### B8 — Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018)
+
+- **Autor ou instituição:** Presidência da República — Brasil
+- **Publicação:** 14/08/2018 (legislação vigente em 2026)
+- **Link ou identificação da fonte:** https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+- **Data de acesso:** 17/12/2026
+- **Informação utilizada:** Princípios de minimização de dados e privacidade desde a concepção (*privacy by design*) que fundamentam a arquitetura sem armazenamento de texto do usuário e a higienização automática de PII (`PiiScrubber`).
+- **Onde foi utilizada:** Perguntas 1, 2, 3 e 4; `README.md`.
+
+### B9 — RFC 9457 (atualização da RFC 7807): Problem Details for HTTP APIs
+
+- **Autor ou instituição:** Internet Engineering Task Force (IETF) — M. Nottingham, E. Wilde, S. Dalal
+- **Publicação:** Julho de 2023 (RFC 9457, atualizando RFC 7807 de março de 2016)
+- **Link ou identificação da fonte:** https://datatracker.ietf.org/doc/html/rfc9457
+- **Data de acesso:** 17/12/2026
+- **Informação utilizada:** Padrão de respostas estruturadas de erro HTTP (`ProblemDetails`) usado na API para diferenciar explicitamente filtros inválidos (`400`), município inexistente (`404`) e indisponibilidade (`503`), evitando mascarar falhas como ausência de ocorrências.
+- **Onde foi utilizada:** Pergunta 3; `README.md`.

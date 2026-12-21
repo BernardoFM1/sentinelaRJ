@@ -3,8 +3,8 @@
 > **Projeto:** Sentinela RJ — API de Inteligência de Risco Urbano e Verificação de Comunicados de Segurança Pública  
 > **Evento:** Hackathon de Natal — Papo de Dev RJ (2026)  
 > **Tema:** Segurança Pública  
-> **Prazo de Entrega:** 21/12/2026, às 18h (Horário de Brasília)  
-> **Stack Principal:** Backend em ASP.NET Core (.NET 10 LTS) + SQLite | Frontend leve em HTML/CSS/JS hospedado na HostGator (Plano P)  
+> **Prazo de Entrega:** 21/12/2026 (Horário de Brasília)  
+> **Stack Principal:** Backend em ASP.NET Core (.NET 10 LTS) + SQLite (`https://sentinelarj.onrender.com`) | Frontend leve em HTML/CSS/JS hospedado na HostGator (`https://sentinela.bernardofm.dev/`) | Integração WhatsApp via Evolution API v2  
 > **Repositório GitHub:** https://github.com/BernardoFM1/sentinelaRJ
 
 ---
@@ -72,12 +72,13 @@ Quem vive e trabalha no Rio de Janeiro e na Baixada Fluminense enfrenta dois pro
   - **Cruzamento automático com Módulo A:** se o texto mencionar algum dos 92 municípios do RJ (incluindo cidades da Baixada Fluminense), anexar o resumo real do ISP-RJ daquela cidade;
   - Canais oficiais de confirmação (PCERJ, PMERJ, ISP-RJ, Disque Denúncia, Defesa Civil).
 
-### Módulo C — Interface Web Leve (HostGator Plano P)
-- **RF-08 — Painel Web Minimalista (HTML/CSS/JS):** Publicado no domínio da HostGator (Plano P, com SSL), contendo:
-  - Aba 1: Simulador de Risco por Município/Corredor (com botões de rotas prontas da Baixada Fluminense/RJ);
-  - Aba 2: Verificador de Comunicados (com 3 exemplos prontos: comunicado oficial, boato de WhatsApp e tentativa de phishing);
+### Módulo C — Interface Web Leve (HostGator Plano P) e Canal WhatsApp
+- **RF-08 — Painel Web Minimalista (HTML/CSS/JS):** Publicado em `https://sentinela.bernardofm.dev/` (HostGator Plano P com SSL), contendo:
+  - Aba 1: Simulador de Risco por Município/Corredor (com botões de rotas prontas da Baixada Fluminense/RJ e série histórica ISP-RJ);
+  - Aba 2: Verificador de Comunicados (com 3 exemplos fictícios prontos: comunicado oficial, boato de WhatsApp e tentativa de phishing);
+  - Aba 3: Simulador do Bot WhatsApp conectado em tempo real ao webhook `POST /api/v1/whatsapp/webhook?dryRun=true` (compatível com Evolution API v2, com suporte local Docker e zero persistência de PII);
   - Exibição transparente de erros/indisponibilidade (nunca mostrar falha de API como "zero ocorrências");
-  - Link direto para a documentação interativa OpenAPI/Swagger da API.
+  - Link direto para a documentação interativa OpenAPI/Swagger (`https://sentinelarj.onrender.com/swagger`).
 
 ---
 
