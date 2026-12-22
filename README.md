@@ -2,11 +2,11 @@
 
 **Hackathon de Natal — Papo de Dev RJ · 2026**  
 **Tema:** Segurança Pública  
-**Participante:** [PREENCHER: Nome completo]  
-**Área de atuação:** [PREENCHER: ex. Back End / Full Stack]  
+**Participante:** Bernardo Fernando da Silva Mathias
+**Área de atuação:** Back end
 **Formato da entrega:** Aplicação web interativa (frontend estático na HostGator + API REST aberta em .NET 10 LTS + integração WhatsApp via Evolution API v2)  
-**Pitch:** [PREENCHER: Link público/não listado do vídeo de até 1min30]  
-**Perfil para divulgação em caso de premiação:** [PREENCHER: Link do LinkedIn / GitHub / Instagram]
+**Pitch:** https://youtu.be/TgIOEXTCEOw
+**Perfil para divulgação em caso de premiação:** https://www.linkedin.com/in/bernardo-fernando1/
 
 ---
 
