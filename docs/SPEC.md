@@ -71,7 +71,6 @@ SentinelaRj.sln
 └── docs/
     ├── PRD.md
     ├── SPEC.md
-    ├── GUIA-IMPLEMENTACAO-AGENTE.md
     └── perguntas-projeto.md                 # Template oficial do hackathon
 ```
 

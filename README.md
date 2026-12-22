@@ -173,7 +173,6 @@ docs/
   perguntas-projeto.md           # 4 respostas obrigatórias, pitch e bibliografia (B1–B9)
   PRD.md                         # Documento de requisitos do produto
   SPEC.md                        # Especificação técnica e arquitetural (DDD + SOLID)
-  GUIA-IMPLEMENTACAO-AGENTE.md   # Guia de arquitetura e padrões da solução
 scripts/
   smoke-test.ps1                 # 19 validações automatizadas E2E
   setup-evolution.ps1            # Provisionamento local opcional da Evolution API v2
