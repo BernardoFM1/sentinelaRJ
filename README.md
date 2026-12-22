@@ -6,6 +6,7 @@
 **Área de atuação:** Back end
 **Formato da entrega:** Aplicação web interativa (frontend estático na HostGator + API REST aberta em .NET 10 LTS + integração WhatsApp via Evolution API v2)  
 **Pitch:** https://youtu.be/TgIOEXTCEOw
+
 **Perfil para divulgação em caso de premiação:** https://www.linkedin.com/in/bernardo-fernando1/
 
 ---
