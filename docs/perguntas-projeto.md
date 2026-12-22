@@ -82,7 +82,7 @@ Propomos 3 indicadores objetivos e agregados (sem rastreamento individual, prese
 
 **Resposta:**
 
-- **Vídeo do pitch (até 1min30):** [PREENCHER: Link público/não listado do vídeo no YouTube, Google Drive ou Loom]
+- **Vídeo do pitch (até 1min30):** https://youtu.be/TgIOEXTCEOw
 
 **Resumo executivo apresentado no pitch:**
 - No Estado do Rio de Janeiro, entre janeiro e novembro de 2026, o estelionato atingiu **156.947 registros** (~470 golpes por dia, **1 a cada 3 minutos**, +388% frente a 2014), superando todos os furtos (**156.857**) pela primeira vez na série oficial do ISP-RJ [B1]. Ao mesmo tempo, apenas **3 municípios** (Rio de Janeiro, Duque de Caxias e Nova Iguaçu) concentraram **78,3% de todos os roubos do estado (61.535)**, e **6 das 7 maiores taxas de roubo por 100 mil habitantes** estão na Baixada Fluminense [B1][B3].

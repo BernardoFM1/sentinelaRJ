@@ -2,10 +2,10 @@
 
 **Hackathon de Natal — Papo de Dev RJ · 2026**  
 **Tema:** Segurança Pública  
-**Participante:** Bernardo Fernando da Silva Mathias
-**Área de atuação:** Back end
+**Participante:** Bernardo Fernando da Silva Mathias  
+**Área de atuação:** Back end  
 **Formato da entrega:** Aplicação web interativa (frontend estático na HostGator + API REST aberta em .NET 10 LTS + integração WhatsApp via Evolution API v2)  
-**Pitch:** https://youtu.be/TgIOEXTCEOw 
+**Pitch:** https://youtu.be/TgIOEXTCEOw  
 **Perfil para divulgação em caso de premiação:** https://www.linkedin.com/in/bernardo-fernando1/
 
 ---
@@ -33,7 +33,7 @@ O **Sentinela RJ** é uma plataforma aberta de segurança pública voltada para 
 
 ## Versão entregue
 
-**Identificação da versão:** [PREENCHER_NO_COMMIT_FINAL: https://github.com/BernardoFM1/sentinelaRJ/tree/v1.0.0-entrega]
+**Identificação da versão:** https://github.com/BernardoFM1/sentinelaRJ/tree/v1.0.0-entrega
 
 Esta é a versão exata registrada no primeiro e-mail de submissão, correspondente à aplicação publicada em `https://sentinela.bernardofm.dev/`, à API em produção (`https://sentinelarj.onrender.com`) e aos documentos do repositório. O repositório e todos os materiais permanecem acessíveis e inalterados de **21 a 25/12/2026**, inclusive.
 
